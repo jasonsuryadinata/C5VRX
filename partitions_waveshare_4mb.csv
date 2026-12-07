@@ -1,0 +1,9 @@
+# Waveshare ESP32-C5-Zero (ESP32-C5-HF4, 4 MB flash)
+# Stock C5VRX main uses 8 MB + 3 MB app + 1.5 MB flightlog (ends past 4 MB).
+# This layout keeps a 2 MB factory app (current image ~1.3 MB) and a reduced
+# flightlog that fills the rest of the chip.
+# Name, Type, SubType, Offset, Size, Flags
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x10000,  0x200000,
+flightlog,data, 0x99,    0x210000, 0x1F0000,

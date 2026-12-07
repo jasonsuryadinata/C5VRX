@@ -1,0 +1,10 @@
+# Waveshare ESP32-C5-Zero / ESP32-C5-HF4 — 4 MB flash profile.
+# build-waveshare.ps1 folds these overrides into one defaults file, because a
+# semicolon-separated SDKCONFIG_DEFAULTS list is dropped by CMake on Windows.
+#
+# Do NOT flash the stock 8 MB web-flasher image on this board.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# Clear the 8 MB default inherited from sdkconfig.defaults.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=n
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_waveshare_4mb.csv"

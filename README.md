@@ -347,3 +347,17 @@ The C5VRX name and logos have separate terms; see [assets/BRANDING.md](assets/BR
 Affiliate links. As an Amazon Associate, I earn from qualifying purchases.
 All affiliate earnings go back into C5VRX development.
 
+
+---
+
+## Waveshare ESP32-C5-Zero (4 MB) profile
+
+This checkout includes a local adaptation for the Waveshare ESP32-C5-Zero
+(ESP32-C5-HF4, 4 MB flash): partitions_waveshare_4mb.csv,
+sdkconfig.waveshare.defaults, build-waveshare.ps1, and WAVESHARE.md.
+
+It incorporates/adapts flash-size and partition layout from
+[C5VRX](https://github.com/Twotoz/C5VRX) by Twotoz and the C5VRX contributors.
+Visit the [official C5VRX website](https://twotoz.github.io/C5VRX/) for the
+original project and its Discord invite. This derivative is not an official
+C5VRX release. See WAVESHARE.md for build and flash steps.
