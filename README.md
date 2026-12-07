@@ -23,6 +23,19 @@
 
 ---
 
+> **This fork is the Waveshare ESP32-C5-Zero adaptation** of
+> [C5VRX](https://github.com/Twotoz/C5VRX) by Twotoz and the C5VRX contributors.
+> It is **not** an official C5VRX release. The board is the ESP32-C5-HF4 with
+> **4 MB** flash. The image on the
+> [official flasher](https://twotoz.github.io/C5VRX/) is built for 8 MB and
+> reboot-loops here (`Detected size(4096k) smaller than the size in the binary image header(8192k)`).
+>
+> Download **[c5vrx5-waveshare-4mb.bin](https://github.com/jasonsuryadinata/C5VRX/releases/tag/waveshare-4mb-1)**
+> and flash that merged image at offset `0x0`. The resistor DAC uses the same
+> values as upstream, on the Waveshare header and test pads listed in
+> [WAVESHARE.md](WAVESHARE.md#pinout). The Discord invite is on the
+> [official C5VRX website](https://twotoz.github.io/C5VRX/).
+
 C5VRX-5 receives analog 5.8 GHz FPV video with the ESP32-C5's own radio and
 outputs composite PAL/NTSC through a passive 6-bit resistor DAC: automatic
 gain control, a quick baseline boot with manual calibration, an on-screen
@@ -77,6 +90,11 @@ that cannot legally be excluded.
 [C5VRX-5 vs C5VRX-4 flight range test by Louis Hitchcock](https://www.youtube.com/watch?v=Gp3xmLrn_34).
 
 ## Hardware
+
+The pin names in this section are the upstream Seeed Studio XIAO ESP32-C5.
+On a Waveshare ESP32-C5-Zero, follow the [Waveshare pinout](WAVESHARE.md#pinout):
+same six resistors and 200 Ω load, different pads. GPIO23 and GPIO24 are test
+pads on that board, and GPIO11/GPIO12 are the UART header pins.
 
 A Seeed Studio XIAO ESP32-C5 and seven resistors; no extra RF parts
 ([schematic](docs/hardware/c5vrx-dac-schematic.png)). Six resistors, one per
@@ -350,14 +368,24 @@ All affiliate earnings go back into C5VRX development.
 
 ---
 
-## Waveshare ESP32-C5-Zero (4 MB) profile
+## Waveshare ESP32-C5-Zero (4 MB)
 
-This checkout includes a local adaptation for the Waveshare ESP32-C5-Zero
-(ESP32-C5-HF4, 4 MB flash): partitions_waveshare_4mb.csv,
-sdkconfig.waveshare.defaults, build-waveshare.ps1, and WAVESHARE.md.
+This fork exists for that board. Upstream C5VRX targets the Seeed Studio XIAO
+ESP32-C5 and an 8 MB image. Here the flash header is 4 MB, the factory app
+slot is 2 MB, and the flight log fills the rest of the chip
+(`partitions_waveshare_4mb.csv`, `sdkconfig.waveshare.defaults`,
+`build-waveshare.ps1`).
 
-It incorporates/adapts flash-size and partition layout from
+| | |
+| --- | --- |
+| Board | Waveshare ESP32-C5-Zero, module ESP32-C5-HF4, 4 MB flash, no PSRAM |
+| Image | [c5vrx5-waveshare-4mb.bin](https://github.com/jasonsuryadinata/C5VRX/releases/tag/waveshare-4mb-1) at offset `0x0` |
+| Pinout | [WAVESHARE.md](WAVESHARE.md#pinout) |
+| Rebuild | ESP-IDF 6.0.2, `build-waveshare.ps1` |
+
+It incorporates the C5VRX-5 receiver (MODEM_DIAG IQ, PARLIO, BitScrambler
+demodulator, six-bit resistor DAC, Direct Gain) from
 [C5VRX](https://github.com/Twotoz/C5VRX) by Twotoz and the C5VRX contributors.
 Visit the [official C5VRX website](https://twotoz.github.io/C5VRX/) for the
 original project and its Discord invite. This derivative is not an official
-C5VRX release. See WAVESHARE.md for build and flash steps.
+C5VRX release. License remains [GPL-3.0-only](LICENSE).

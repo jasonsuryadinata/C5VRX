@@ -17,7 +17,8 @@ assert failed: ... esp_flash_spi_init.c:654 (flash_ret == ESP_OK)
 Rebooting...
 ```
 
-GPIO changes cannot fix that. Rebuild with the 4 MB profile below.
+GPIO changes cannot fix that. Flash the 4 MB image from the release below,
+or rebuild with this profile.
 
 ## Flash / partitions
 
@@ -33,28 +34,61 @@ Files:
 - `sdkconfig.waveshare.defaults`
 - `build-waveshare.ps1`
 
-## DAC GPIO
+## Download
 
-Stock C5VRX-5 (XIAO) wiring in `main/transport.c`:
+The merged image for this pinout is
+[c5vrx5-waveshare-4mb.bin](https://github.com/jasonsuryadinata/C5VRX/releases/tag/waveshare-4mb-1)
+on the `waveshare-4mb-1` release. Flash it at offset **0x0** (bootloader,
+partition table, and app together). The [official flasher](https://twotoz.github.io/C5VRX/)
+**Local File** tab does that. Do not flash an official C5VRX-5 build onto
+this board.
 
-| Bit | GPIO | Waveshare Zero access |
-| ---: | ---: | --- |
-| 0 (LSB) | 23 | test pad |
-| 1 | 24 | test pad |
-| 2 | 11 | header (UART0 TX) |
-| 3 | 12 | header (UART0 RX) |
-| 4 | 8 | header |
-| 5 (MSB) | 9 | header |
+Program and log over the USB-C port. GPIO11 and GPIO12 are DAC bits on this
+image, so the UART0 header is not a serial console.
 
-IQ routing stays internal (`rf.h`: `{1,0,25,2,27,5,3,4}`) — no external IQ
-wires. GPIO27 is the onboard RGB LED and may glow (same as XIAO user LED).
+## Pinout
 
-If you already remapped DAC bits to other header pins, edit
-`static const int s_dac_gpio[8]` in `main/transport.c` and keep those GPIOs
-off the IQ set above, off USB (13/14), and off flash straps (16–22).
+`main/transport.c` keeps the upstream DAC GPIOs
+(`s_dac_gpio[] = {23, 24, 11, 12, 8, 9}`). On the Zero those numbers land on
+test pads and header pins, not on XIAO D4–D9 silkscreen. The released `.bin`
+matches this table. A swapped resistor pair gives a scrambled, banded picture.
 
-Resistors (same network as upstream README): 8.2k / 3.9k / 2.0k / 1.0k /
-470R / 240R to the CVBS node, plus 200R load to GND.
+| DAC bit | GPIO | Where to solder on the Zero | Resistor to the CVBS node |
+| --- | ---: | --- | ---: |
+| 0 (LSB) | 23 | test pad GPIO23 (not on the header) | 8.2 kΩ |
+| 1 | 24 | test pad GPIO24 (not on the header) | 3.9 kΩ |
+| 2 | 11 | header GPIO11 (UART0 TX) | 2.0 kΩ |
+| 3 | 12 | header GPIO12 (UART0 RX) | 1.0 kΩ |
+| 4 | 8 | header GPIO8 | 470 Ω |
+| 5 (MSB) | 9 | header GPIO9 | 240 Ω |
+| load | GND | any GND | 200 Ω from the node to GND |
+
+```
+GPIO23 test pad --[8.2k]--+
+GPIO24 test pad --[3.9k]--+
+GPIO11 header   --[2.0k]--+
+GPIO12 header   --[1.0k]--+-----> CVBS (goggle / monitor video)
+GPIO8  header   --[470R]--+   |
+GPIO9  header   --[240R]--+ [200R]
+                            |
+GND ------------------------+-----> GND
+```
+
+IQ stays inside the chip. `main/rf.h` routes it on
+`{1, 0, 25, 2, 27, 5, 3, 4}`. Do not solder those pads to the DAC.
+
+| GPIO | On the Zero | Leave it |
+| ---: | --- | --- |
+| 0, 1, 2, 3, 4, 5 | header | open; internal IQ |
+| 25 | test pad | open; internal IQ |
+| 27 | WS2812 RGB LED | open; internal IQ, the LED can glow |
+| 6, 7, 10 | header | free with this image. GPIO10 is the optional 40 MHz clock and GPIO7 takes DAC bit 2 only if EXPERIMENTAL > Clock Pin D10 is turned on; that option is off |
+| 13, 14 | header, USB D− / D+ | open; USB-C console and flashing |
+| 26 | onboard antenna switch | open for the ceramic antenna (board pull-down). High selects the IPEX-1 connector. This firmware does not drive GPIO26 |
+| 28 | test pad, BOOT button | open; same BOOT role as on the XIAO |
+| 16–22 | not broken out | flash straps; do not wire |
+
+Header map for the six DAC bits: **8, 9, 11, 12**. The two LSB resistors go to the **GPIO23 and GPIO24 test pads**.
 
 ## Build (ESP-IDF 6.0.2)
 
